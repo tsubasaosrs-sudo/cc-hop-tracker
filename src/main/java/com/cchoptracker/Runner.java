@@ -1,24 +1,24 @@
 package com.cchoptracker;
 
-/** Ein Spieler, der im Agility-Kurs gesehen wurde. */
+/** A player seen on the agility course. */
 final class Runner
 {
 	final String name;
 	int laps;
-	/** War seit der letzten gezaehlten Runde schon im Norden. */
+	/** Reached the north part since the last counted lap. */
 	boolean reachedFar;
-	/** Ist durch die Tuer raus (nicht mehr im Kurs). */
+	/** Walked out through the gate (no longer on the course). */
 	boolean exited;
-	/** Zeitpunkt, an dem er durchs Tor raus ist. */
+	/** Time when the player walked out through the gate. */
 	long exitedAt;
-	/** "Logged out at the gate" wurde gemeldet, Welt noch unbekannt. */
+	/** "Logged out at the gate" was reported, new world not known yet. */
 	boolean loggedOutAtGate;
-	/** Gerade auf dem Bildschirm sichtbar. */
+	/** Currently visible on screen. */
 	boolean visible;
 	long lastSeen;
-	/** Deine Welt, als er zuletzt gesehen wurde. */
+	/** Your world when the player was last seen. */
 	int seenWorld;
-	/** Fuer diesen Spieler wurde schon ein Alarm geschickt. */
+	/** An alert was already sent for this player. */
 	boolean alerted;
 
 	Runner(String name)
@@ -38,8 +38,8 @@ final class Runner
 	{
 		if (exited)
 		{
-			return "raus";
+			return "left";
 		}
-		return visible ? "im Kurs" : "nicht sichtbar";
+		return visible ? "on course" : "not visible";
 	}
 }

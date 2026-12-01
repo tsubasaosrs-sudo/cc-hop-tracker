@@ -4,20 +4,20 @@ final class HopEntry
 {
 	enum Kind
 	{
-		/** Normaler CC-Hop (kein bekannter Laeufer). */
+		/** Normal friends chat hop (not a known runner). */
 		HOP,
-		/** Laeufer mit vielen Runden hat im Kurs die Welt gewechselt. */
+		/** Runner with many laps changed world inside the course. */
 		RUNNER_HOP,
-		/** Laeufer ist durchs Tor und war innerhalb von 10s weg (Logout / Hop). */
+		/** Runner left through the gate and was gone within 10s (logout / hop). */
 		GATE
 	}
 
 	final Kind kind;
 	final String name;
 	final int fromWorld;
-	/** -1 bei Logout. */
+	/** -1 if not known yet (logout). */
 	final int toWorld;
-	/** -1 = unbekannt. */
+	/** -1 = unknown. */
 	final int laps;
 	final long timestamp;
 
@@ -38,11 +38,11 @@ final class HopEntry
 
 	String shortText()
 	{
-		String lapText = laps >= 0 ? " (" + laps + " Runden)" : "";
+		String lapText = laps >= 0 ? " (" + laps + " laps)" : "";
 		if (kind == Kind.GATE)
 		{
 			return name + lapText + " logged out at the gate "
-				+ (toWorld > 0 ? "w" + fromWorld + " -> w" + toWorld : "(w" + fromWorld + ", Welt noch unbekannt)");
+				+ (toWorld > 0 ? "w" + fromWorld + " -> w" + toWorld : "(w" + fromWorld + ", new world unknown)");
 		}
 		return name + lapText + " w" + fromWorld + " -> w" + toWorld;
 	}
@@ -52,12 +52,12 @@ final class HopEntry
 		long s = Math.max(0, (now - timestamp) / 1000);
 		if (s < 60)
 		{
-			return "vor " + s + "s";
+			return s + "s ago";
 		}
 		if (s < 3600)
 		{
-			return "vor " + (s / 60) + " min";
+			return (s / 60) + " min ago";
 		}
-		return "vor " + (s / 3600) + " h";
+		return (s / 3600) + " h ago";
 	}
 }

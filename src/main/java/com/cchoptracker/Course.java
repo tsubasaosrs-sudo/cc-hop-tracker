@@ -3,27 +3,25 @@ package com.cchoptracker;
 import net.runelite.api.coords.WorldPoint;
 
 /**
- * Bereiche des Wildnis-Agility-Kurses.
+ * Areas of the Wilderness Agility Course.
  *
- * Runde = Spieler war im Norden (Seilschwung / Trittsteine) und kommt danach
- * unten links an den Felsen an (Ende der Runde).
+ * Lap = the player reached the north part (rope swing / stepping stones) and
+ * then arrives at the bottom left after the rocks (end of the lap).
  *
- * Die Koordinaten sind ungefaehr. Wenn Runden nicht gezaehlt werden:
- * RuneLite Developer Tools > "Location" einschalten, die echten Koordinaten
- * ablesen und hier anpassen.
+ * Coordinates are approximate.
  */
 final class Course
 {
-	// Ganzer Kurs (innerhalb der Mauern, noerdlich vom Tor)
+	// Whole course (inside the walls, north of the gate)
 	static final int MIN_X = 2988;
 	static final int MAX_X = 3012;
 	static final int MIN_Y = 3932;
 	static final int MAX_Y = 3967;
 
-	// Norden: Seilschwung / Trittsteine
+	// North: rope swing / stepping stones
 	static final int FAR_MIN_Y = 3956;
 
-	// Ende der Runde: unten links nach den Felsen
+	// End of lap: bottom left after the rocks
 	static final int END_MAX_X = 2999;
 	static final int END_MAX_Y = 3936;
 

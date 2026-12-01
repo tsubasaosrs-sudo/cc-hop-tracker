@@ -13,9 +13,9 @@ The plugin only reads information that is already visible to you in the client (
 
 | Setting | Description |
 |---|---|
-| CC Name | Friends chat to watch (empty = any) |
-| Min. Runden fuer Alarm | Minimum laps before an alert is created |
-| Runden ueber Spielern | Show lap count above players |
-| Discord Webhook URL | Optional, alerts are posted here |
-| Alle Hops an Discord | Also post normal friends chat hops |
-| Welten-Filter | Only log normal hops from/to these worlds |
+| Friends chat name | Friends chat to watch (empty = any) |
+| Min. laps for alert | Minimum laps before an alert is created |
+| Show laps above players | Show lap count above players |
+| Discord webhook URL | Optional, alerts are posted here |
+| Send all hops to Discord | Also post normal friends chat hops |
+| World filter | Only log normal hops from/to these worlds |

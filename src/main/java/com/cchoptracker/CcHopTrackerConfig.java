@@ -12,8 +12,8 @@ public interface CcHopTrackerConfig extends Config
 
 	@ConfigItem(
 		keyName = "ccName",
-		name = "CC Name",
-		description = "Name/Owner des Friends Chats (leer = jeder CC)",
+		name = "Friends chat name",
+		description = "Name/owner of the friends chat to watch (empty = any friends chat)",
 		position = 1
 	)
 	default String ccName()
@@ -24,8 +24,8 @@ public interface CcHopTrackerConfig extends Config
 	@Range(min = 1, max = 500)
 	@ConfigItem(
 		keyName = "minLaps",
-		name = "Min. Runden fuer Alarm",
-		description = "Ab so vielen Runden gibt es einen Alarm, wenn der Spieler hoppt / sich ausloggt",
+		name = "Min. laps for alert",
+		description = "Create an alert when a player with at least this many laps hops or logs out at the gate",
 		position = 2
 	)
 	default int minLaps()
@@ -35,8 +35,8 @@ public interface CcHopTrackerConfig extends Config
 
 	@ConfigItem(
 		keyName = "showOverlay",
-		name = "Runden ueber Spielern",
-		description = "Rundenzahl ueber den Spielern im Kurs anzeigen",
+		name = "Show laps above players",
+		description = "Show the lap count above players on the course",
 		position = 3
 	)
 	default boolean showOverlay()
@@ -46,8 +46,8 @@ public interface CcHopTrackerConfig extends Config
 
 	@ConfigItem(
 		keyName = "webhookUrl",
-		name = "Discord Webhook URL",
-		description = "Discord-Kanal > Einstellungen > Integrationen > Webhooks > URL kopieren",
+		name = "Discord webhook URL",
+		description = "Discord channel > Edit channel > Integrations > Webhooks > Copy webhook URL",
 		secret = true,
 		position = 4
 	)
@@ -58,8 +58,8 @@ public interface CcHopTrackerConfig extends Config
 
 	@ConfigItem(
 		keyName = "allHopsToDiscord",
-		name = "Alle Hops an Discord",
-		description = "Aus = nur Alarme (Laeufer mit genug Runden). An = auch normale CC-Hops",
+		name = "Send all hops to Discord",
+		description = "Off = only alerts (runners with enough laps). On = also normal friends chat hops",
 		position = 5
 	)
 	default boolean allHopsToDiscord()
@@ -69,8 +69,8 @@ public interface CcHopTrackerConfig extends Config
 
 	@ConfigItem(
 		keyName = "watchedWorlds",
-		name = "Welten-Filter (normale Hops)",
-		description = "Komma-getrennt, z.B. 318,319. Gilt fuer normale CC-Hops. Leer = alle Welten",
+		name = "World filter (normal hops)",
+		description = "Comma separated, e.g. 318,319. Applies to normal friends chat hops. Empty = all worlds",
 		position = 6
 	)
 	default String watchedWorlds()
@@ -80,8 +80,8 @@ public interface CcHopTrackerConfig extends Config
 
 	@ConfigItem(
 		keyName = "chatMessage",
-		name = "Im Chat anzeigen",
-		description = "Alarme als Nachricht in deiner Chatbox anzeigen (nur fuer dich sichtbar)",
+		name = "Show in chat",
+		description = "Show alerts as a message in your chatbox (only visible to you)",
 		position = 7
 	)
 	default boolean chatMessage()
@@ -91,8 +91,8 @@ public interface CcHopTrackerConfig extends Config
 
 	@ConfigItem(
 		keyName = "ignoreSelf",
-		name = "Eigene Hops ignorieren",
-		description = "Deine eigenen Hops nicht loggen",
+		name = "Ignore own hops",
+		description = "Do not log your own world hops",
 		position = 8
 	)
 	default boolean ignoreSelf()
@@ -103,8 +103,8 @@ public interface CcHopTrackerConfig extends Config
 	@Range(min = 5, max = 500)
 	@ConfigItem(
 		keyName = "maxEntries",
-		name = "Max. Eintraege",
-		description = "Wie viele Hops in der Liste bleiben",
+		name = "Max. entries",
+		description = "How many hops stay in the list",
 		position = 9
 	)
 	default int maxEntries()

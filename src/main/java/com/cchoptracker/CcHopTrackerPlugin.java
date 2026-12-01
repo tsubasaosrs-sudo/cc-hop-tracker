@@ -55,20 +55,20 @@ import okhttp3.Response;
 @Slf4j
 @PluginDescriptor(
 	name = "CC Hop Tracker",
-	description = "Zaehlt Runden im Wildnis-Agility-Kurs und meldet, wohin Laeufer aus dem CC hoppen",
+	description = "Counts laps on the Wilderness Agility Course and shows which world friends chat members hop to",
 	tags = {"cc", "friends chat", "hop", "world", "discord", "agility", "wilderness"}
 )
 public class CcHopTrackerPlugin extends Plugin
 {
-	/** Wie lange jemand aus dem CC "weg" sein darf und es trotzdem als Hop zaehlt. */
+	/** How long a member may be gone from the friends chat and still count as a hop. */
 	private static final long REJOIN_WINDOW_MS = 120_000;
-	/** So lange weg aus dem CC = ausgeloggt. */
+	/** Gone from the friends chat this long = logged out. */
 	private static final long LOGOUT_AFTER_MS = 30_000;
-	/** Nach dem Tor hat er so viel Zeit, um sich auszuloggen / zu hoppen. */
+	/** Time after leaving through the gate in which a logout / hop still counts. */
 	private static final long GATE_WINDOW_MS = 10_000;
-	/** Laeufer, die so lange nicht gesehen wurden, werden vergessen. */
+	/** Runners not seen for this long are forgotten. */
 	private static final long FORGET_RUNNER_MS = 15 * 60_000;
-	/** Ticks nach Login/eigenem Hop, in denen nur neu eingelesen wird. */
+	/** Ticks after login / own hop in which state is only re-read. */
 	private static final int SETTLE_TICKS = 5;
 	private static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
 
@@ -94,9 +94,9 @@ public class CcHopTrackerPlugin extends Plugin
 		}
 	}
 
-	/** CC-Mitglieder: Name -> letzte Welt. */
+	/** Friends chat members: name -> last world. */
 	private final Map<String, Seen> ccSeen = new HashMap<>();
-	/** Spieler im Agility-Kurs: Name -> Runden usw. */
+	/** Players on the agility course: name -> laps etc. */
 	private final Map<String, Runner> runners = new HashMap<>();
 	private final Deque<HopEntry> hops = new ArrayDeque<>();
 	private int settleTicks = SETTLE_TICKS;
@@ -147,8 +147,8 @@ public class CcHopTrackerPlugin extends Plugin
 	{
 		if (event.getGameState() == GameState.HOPPING || event.getGameState() == GameState.LOGIN_SCREEN)
 		{
-			// Du selbst wechselst die Welt / loggst aus: die Spieler im Kurs
-			// gehoeren zur alten Welt, also neu anfangen.
+			// You changed world / logged out yourself: the runners belong to
+			// the old world, so start over.
 			runners.clear();
 		}
 		if (event.getGameState() != GameState.LOGGED_IN)
@@ -176,7 +176,7 @@ public class CcHopTrackerPlugin extends Plugin
 		}
 		else if (!ccSeen.isEmpty())
 		{
-			// Nicht (mehr) im richtigen CC -> beim naechsten Join neu einlesen
+			// Not (or no longer) in the watched friends chat -> re-read on next join
 			ccSeen.clear();
 			settleTicks = SETTLE_TICKS;
 		}
@@ -184,7 +184,7 @@ public class CcHopTrackerPlugin extends Plugin
 		pushToPanel();
 	}
 
-	// ---------------------------------------------------------------- Kurs
+	// ---------------------------------------------------------------- Course
 
 	private void trackCourse(long now)
 	{
@@ -221,7 +221,7 @@ public class CcHopTrackerPlugin extends Plugin
 			{
 				if (r.exited)
 				{
-					// War draussen und kommt zurueck -> faengt von vorne an
+					// Was outside and came back -> starts from zero
 					r.exited = false;
 					r.resetLaps();
 				}
@@ -237,7 +237,7 @@ public class CcHopTrackerPlugin extends Plugin
 			}
 			else if (!r.exited)
 			{
-				// Gerade durchs Tor raus -> ab jetzt laufen die 10 Sekunden
+				// Just walked out through the gate -> the 10 seconds start now
 				r.exited = true;
 				r.exitedAt = now;
 			}
@@ -258,7 +258,7 @@ public class CcHopTrackerPlugin extends Plugin
 		runners.values().removeIf(r -> !r.visible && now - r.lastSeen > FORGET_RUNNER_MS);
 	}
 
-	// ---------------------------------------------------------------- CC
+	// ---------------------------------------------------------------- Friends chat
 
 	private void trackCc(FriendsChatManager fcm, long now, boolean record)
 	{
@@ -285,8 +285,8 @@ public class CcHopTrackerPlugin extends Plugin
 			ccSeen.put(k, new Seen(world, now));
 		}
 
-		// Laeufer ist durchs Tor und innerhalb von 10s aus dem CC verschwunden
-		// und kommt nicht wieder = "logged out at the gate"
+		// Runner left through the gate, vanished from the friends chat within
+		// 10s and did not come back = "logged out at the gate"
 		if (record)
 		{
 			for (Map.Entry<String, Runner> e : runners.entrySet())
@@ -308,7 +308,7 @@ public class CcHopTrackerPlugin extends Plugin
 			&& now - e.getValue().lastSeen > REJOIN_WINDOW_MS);
 	}
 
-	/** Durchs Tor raus, genug Runden, und innerhalb von 10s weg gewesen. */
+	/** Left through the gate with enough laps, and was gone within 10s. */
 	private boolean isGateExit(Runner r, long goneAt)
 	{
 		return r.exited && r.laps >= config.minLaps()
@@ -317,7 +317,7 @@ public class CcHopTrackerPlugin extends Plugin
 	}
 
 	/**
-	 * @param goneAt letzter Zeitpunkt, an dem er noch in der alten Welt war
+	 * @param goneAt last time the member was still seen on the old world
 	 */
 	private void onCcHop(String name, int from, int to, long goneAt, long now)
 	{
@@ -325,7 +325,7 @@ public class CcHopTrackerPlugin extends Plugin
 
 		if (r != null)
 		{
-			// 1) Hat IM Kurs gehoppt (nicht vorher rausgegangen)
+			// 1) Hopped INSIDE the course (did not leave first)
 			if (!r.exited && !r.alerted && r.laps >= config.minLaps())
 			{
 				addEntry(new HopEntry(HopEntry.Kind.RUNNER_HOP, r.name, from, to, r.laps, now));
@@ -333,8 +333,8 @@ public class CcHopTrackerPlugin extends Plugin
 				return;
 			}
 
-			// 2) Durchs Tor und innerhalb von 10s in eine andere Welt
-			//    (oder "logged out at the gate" schon gemeldet, jetzt ist die Welt bekannt)
+			// 2) Left through the gate and hopped within 10s
+			//    (or "logged out at the gate" was already reported, now the world is known)
 			if (r.loggedOutAtGate || (!r.alerted && isGateExit(r, goneAt)))
 			{
 				addEntry(new HopEntry(HopEntry.Kind.GATE, r.name, from, to, r.laps, now));
@@ -391,29 +391,29 @@ public class CcHopTrackerPlugin extends Plugin
 		HttpUrl httpUrl = HttpUrl.parse(url);
 		if (httpUrl == null)
 		{
-			log.warn("Ungueltige Webhook-URL");
+			log.warn("Invalid webhook URL");
 			return;
 		}
 
-		// <t:...:R> zeigt Discord als "vor 30 Sekunden" an und zaehlt selbst hoch
+		// <t:...:R> is shown by Discord as "30 seconds ago" and keeps counting
 		String when = "<t:" + (e.timestamp / 1000) + ":R>";
 		String name = escapeMarkdown(e.name);
 		String content;
 		switch (e.kind)
 		{
 			case RUNNER_HOP:
-				content = String.format("🏃 **%s** — **%d Runden** — w%d → **w%d** (%s)",
+				content = String.format("🏃 **%s** — **%d laps** — w%d → **w%d** (%s)",
 					name, e.laps, e.fromWorld, e.toWorld, when);
 				break;
 			case GATE:
 				if (e.toWorld > 0)
 				{
-					content = String.format("🚪 **%s** — **%d Runden** — logged out at the gate — w%d → **w%d** (%s)",
+					content = String.format("🚪 **%s** — **%d laps** — logged out at the gate — w%d → **w%d** (%s)",
 						name, e.laps, e.fromWorld, e.toWorld, when);
 				}
 				else
 				{
-					content = String.format("🚪 **%s** — **%d Runden** — logged out at the gate — war in w%d, neue Welt noch unbekannt (%s)",
+					content = String.format("🚪 **%s** — **%d laps** — logged out at the gate — was on w%d, new world unknown yet (%s)",
 						name, e.laps, e.fromWorld, when);
 				}
 				break;
@@ -435,7 +435,7 @@ public class CcHopTrackerPlugin extends Plugin
 			@Override
 			public void onFailure(Call call, IOException ex)
 			{
-				log.warn("Discord-Webhook fehlgeschlagen", ex);
+				log.warn("Discord webhook failed", ex);
 			}
 
 			@Override
@@ -443,7 +443,7 @@ public class CcHopTrackerPlugin extends Plugin
 			{
 				if (!response.isSuccessful())
 				{
-					log.warn("Discord-Webhook Antwort: {}", response.code());
+					log.warn("Discord webhook response: {}", response.code());
 				}
 				response.close();
 			}
@@ -483,7 +483,7 @@ public class CcHopTrackerPlugin extends Plugin
 		SwingUtilities.invokeLater(() -> p.setData(rows, copy));
 	}
 
-	// ---------------------------------------------------------------- Hilfen
+	// ---------------------------------------------------------------- Helpers
 
 	private boolean isWatchedCc(FriendsChatManager fcm)
 	{

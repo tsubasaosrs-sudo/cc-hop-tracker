@@ -24,7 +24,7 @@ import net.runelite.client.ui.PluginPanel;
 
 class CcHopTrackerPanel extends PluginPanel
 {
-	/** Schnappschuss eines Laeufers fuer die Anzeige. */
+	/** Snapshot of a runner for display. */
 	static final class RunnerRow
 	{
 		final String name;
@@ -63,7 +63,7 @@ class CcHopTrackerPanel extends PluginPanel
 		});
 		updateToggleText(overlayOn.getAsBoolean());
 
-		JButton clear = new JButton("Listen leeren");
+		JButton clear = new JButton("Clear lists");
 		clear.addActionListener(e -> onClear.run());
 
 		JPanel buttons = new JPanel(new GridLayout(2, 1, 0, 4));
@@ -75,9 +75,9 @@ class CcHopTrackerPanel extends PluginPanel
 
 		JPanel content = new JPanel();
 		content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
-		content.add(title("Spieler im Kurs"));
+		content.add(title("Players on course"));
 		content.add(runnerList);
-		content.add(title("Hops (neueste oben)"));
+		content.add(title("Hops (newest first)"));
 		content.add(hopList);
 
 		add(buttons, BorderLayout.NORTH);
@@ -102,7 +102,7 @@ class CcHopTrackerPanel extends PluginPanel
 
 	private void updateToggleText(boolean on)
 	{
-		toggle.setText(on ? "Spieler anzeigen: AN" : "Spieler anzeigen: AUS");
+		toggle.setText(on ? "Show players: ON" : "Show players: OFF");
 	}
 
 	private static JPanel title(String text)
@@ -124,18 +124,18 @@ class CcHopTrackerPanel extends PluginPanel
 		runnerList.removeAll();
 		if (runners.isEmpty())
 		{
-			runnerList.add(new JLabel("Niemand im Kurs gesehen."));
+			runnerList.add(new JLabel("No players seen on the course."));
 		}
 		for (RunnerRow r : runners)
 		{
 			Color c = r.enough ? Color.GREEN : Color.YELLOW;
-			runnerList.add(row(r.name, r.laps + " Runden  •  " + r.status, c, r.name + " " + r.laps + " Runden"));
+			runnerList.add(row(r.name, r.laps + " laps  •  " + r.status, c, r.name + " " + r.laps + " laps"));
 		}
 
 		hopList.removeAll();
 		if (entries.isEmpty())
 		{
-			hopList.add(new JLabel("Noch keine Hops erkannt."));
+			hopList.add(new JLabel("No hops detected yet."));
 		}
 		for (HopEntry e : entries)
 		{
@@ -143,7 +143,7 @@ class CcHopTrackerPanel extends PluginPanel
 			if (e.kind == HopEntry.Kind.GATE)
 			{
 				detail = "logged out at the gate  "
-					+ (e.toWorld > 0 ? "w" + e.fromWorld + " → w" + e.toWorld : "(w" + e.fromWorld + ", Welt ?)");
+					+ (e.toWorld > 0 ? "w" + e.fromWorld + " → w" + e.toWorld : "(w" + e.fromWorld + ", world ?)");
 			}
 			else
 			{
@@ -151,7 +151,7 @@ class CcHopTrackerPanel extends PluginPanel
 			}
 			if (e.laps >= 0)
 			{
-				detail = e.laps + " Runden  •  " + detail;
+				detail = e.laps + " laps  •  " + detail;
 			}
 			detail += "  •  " + HopEntry.ago(e.timestamp, now);
 			Color c = e.isAlert() ? Color.ORANGE : Color.WHITE;
@@ -168,7 +168,7 @@ class CcHopTrackerPanel extends PluginPanel
 		row.setBackground(ColorScheme.DARKER_GRAY_COLOR);
 		row.setBorder(BorderFactory.createEmptyBorder(4, 6, 4, 6));
 		row.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-		row.setToolTipText("Klicken zum Kopieren");
+		row.setToolTipText("Click to copy");
 
 		JLabel n = new JLabel(name);
 		n.setFont(FontManager.getRunescapeBoldFont());

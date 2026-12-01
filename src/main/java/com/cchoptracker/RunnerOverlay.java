@@ -13,7 +13,7 @@ import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
 import net.runelite.client.ui.overlay.OverlayUtil;
 
-/** Zeigt "12 Runden" ueber den Spielern im Kurs. */
+/** Shows "12 laps" above players on the course. */
 class RunnerOverlay extends Overlay
 {
 	private final Client client;
@@ -53,7 +53,7 @@ class RunnerOverlay extends Overlay
 			{
 				continue;
 			}
-			String text = r.exited ? r.laps + " Runden (raus)" : r.laps + " Runden";
+			String text = r.exited ? r.laps + " laps (left)" : r.laps + " laps";
 			Color color = r.exited ? Color.GRAY
 				: r.laps >= config.minLaps() ? Color.GREEN : Color.YELLOW;
 			Point loc = p.getCanvasTextLocation(g, text, p.getLogicalHeight() + 40);
